@@ -260,8 +260,9 @@
         <div class="form-section" id="f-fluide-grp" style="display:none">
             <label class="form-label">Fluide récupéré</label>
             <div class="select-wrap">
-                <select class="form-select" id="f-fluide"><option value="">— Sélectionner le fluide —</option></select>
+                <select class="form-select" id="f-fluide"><option value="">— Aucun fluide —</option></select>
             </div>
+            <div class="form-hint" id="f-fluide-hint"></div>
         </div>
 
         <!-- Technicien (sortie + retour) — saisie libre avec suggestions -->
@@ -403,6 +404,9 @@
 // ══════════════════════════════════════════
 //  CONFIGURATION (fallback si Sheet indisponible)
 // ══════════════════════════════════════════
+// Écart de pesée toléré pour un retour sans fluide (bouteille revenue sans avoir servi)
+const RETOUR_SANS_FLUIDE_TOLERANCE_KG = 0.1;
+
 const CFG = {
     SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzYoKD0FWNrQ87sbAMn3yLcE-Qej37VYDVwECZFAg65rtA5UdiWzjJMpYn1p-AccUYVnQ/exec',
     techniciens:  ['Julien BREON','Tanguy BUREL','Mathieu CHRISTINE','Maxime CLARYSSE','Martial COTTARD','Thierry DESCHAMPS','Richard DURAND','Vincent FAIE','Alban GUEUDEVILLE','Antoine HAUCHARD','Cyrille LANGE','Killian LECACHEUX','Arnaud MAZUAY','Clement RODRIGUEZ','Alexandre SALAM','Abdoul SALL'],
@@ -779,6 +783,12 @@ function buildForm() {
     ['f-tech','f-gest','f-four'].forEach(id => document.getElementById(id).value = '');
     // Pré-remplir le fluide si déjà connu sur la bouteille
     if (showFluide) {
+        // Bouteille encore sans fluide : « Aucun fluide » = retour sans mouvement (prise au cas où)
+        const hasFluide = !!ST.bottle.fluide;
+        document.querySelector('#f-fluide option[value=""]').textContent =
+            hasFluide ? '— Conserver ' + ST.bottle.fluide + ' —' : '— Aucun fluide (bouteille revenue sans mouvement) —';
+        document.getElementById('f-fluide-hint').textContent =
+            hasFluide ? '' : 'Laissez « Aucun fluide » si la bouteille revient sans avoir servi.';
         document.getElementById('f-fluide').value = ST.bottle.fluide || '';
     } else {
         document.getElementById('f-fluide').value = '';
@@ -877,22 +887,32 @@ async function submitForm() {
 
     // Fluide : pour Récup/Transfert au retour → sélectionné dans le formulaire
     //          sinon → celui déjà connu de la bouteille
-    const fluide = (act === 'retour' && isRec)
+    let fluide = (act === 'retour' && isRec)
         ? document.getElementById('f-fluide').value
         : ST.bottle.fluide;
+    // Bouteille qui contient déjà un fluide : il reste le sien si aucun autre n'est choisi
+    if (act === 'retour' && isRec && !fluide && ST.bottle.fluide) fluide = ST.bottle.fluide;
 
     // Validations communes
     if (!gest)              { setFormErr('Sélectionnez un gestionnaire.'); return; }
     if (!poids || poids<=0) { setFormErr('Saisissez un poids valide (ex : 12.4).'); return; }
     if ((act === 'sortie' || act === 'retour') && !tech) { setFormErr('Sélectionnez un technicien.'); return; }
     if ((act === 'réception' || act === 'retour_fournisseur') && !four) { setFormErr('Sélectionnez un fournisseur.'); return; }
-    if (act === 'retour' && isRec && !fluide) { setFormErr('Sélectionnez le fluide récupéré.'); return; }
 
     const tare        = parseNum(ST.bottle.tare);
     const dernierPoids = parseNum(ST.bottle.dernierPoids);
     const capMax      = ST.bottle.capaciteMax ? parseNum(ST.bottle.capaciteMax) : null;
 
     if (poids < tare) { setFormErr(`❌ Poids impossible — inférieur à la tare (${tare} kg).`); return; }
+
+    // Retour sans fluide : accepté seulement si la bouteille n'a pas pris de poids.
+    // Sinon du fluide a été récupéré : il faut l'identifier (suivi F-Gaz et Cerfa).
+    if (act === 'retour' && isRec && !fluide) {
+        const gain = poids - dernierPoids;
+        if (dernierPoids > 0 && gain > RETOUR_SANS_FLUIDE_TOLERANCE_KG) {
+            setFormErr(`❌ Le poids a augmenté de ${gain.toFixed(3)} kg : du fluide a été récupéré. Choisissez le fluide récupéré.`); return;
+        }
+    }
 
     if (act === 'sortie' && !isRec && poids > dernierPoids) {
         setFormErr(`❌ Poids impossible — bouteille neuve ne peut pas partir plus lourde (max ${dernierPoids} kg).`); return;
