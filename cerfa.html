@@ -223,7 +223,7 @@ function renderAll() {
     const totalMvt = bottles.reduce((s,b)=>s+b.movements.length,0);
     const totalKo  = bottles.reduce((s,b)=>s+b.movements.filter(m=>!m.cerfaSaisi).length,0);
     document.getElementById('mgmt-stats').innerHTML =
-        `${bottles.length} bouteille(s) · ${totalMvt} mouvement(s) · <strong>${totalKo} sans Cerfa</strong>`;
+        `${bottles.length} bouteille(s) · ${totalMvt} mouvement(s) · <strong>${totalKo} à compléter</strong>`;
 
     if (!bottles.length) {
         document.getElementById('bottles-list').innerHTML='<div class="empty-msg">Aucun mouvement avec variation de fluide.</div>';
@@ -245,7 +245,7 @@ function renderAll() {
                     <div class="bottle-sub">${b.fluide||'?'} · ${b.type} · ${b.movements.length} mouvement(s)</div>
                 </div>
                 <div class="bottle-badges">
-                    ${nbKo>0?`<span class="badge badge-warn">⚠️ ${nbKo} sans Cerfa</span>`:''}
+                    ${nbKo>0?`<span class="badge badge-warn">⚠️ ${nbKo} à compléter</span>`:''}
                     ${nbOk>0?`<span class="badge badge-ok">✓ ${nbOk} renseigné(s)</span>`:''}
                     ${waitControl(b,bi)}
                 </div>
@@ -260,7 +260,8 @@ function renderAll() {
             const allOk=m.cerfas.length>0 && delta<=0.1;
             const hasWarn=m.cerfas.length>0 && delta>0.1;
             const statusCls=!m.cerfaSaisi?'status-ko':allOk?'status-ok':'status-warn';
-            const statusLabel=!m.cerfaSaisi?'Sans Cerfa':allOk?`✓ ${m.cerfas.length} Cerfa(s)`:` ⚠️ Écart`;
+            const partiel=!m.cerfaSaisi && m.cerfas.length>0;
+            const statusLabel=!m.cerfaSaisi?(partiel?`⏳ Partiel — reste ${m.reste.toFixed(3)} kg`:'Sans Cerfa'):allOk?`✓ ${m.cerfas.length} Cerfa(s)`:` ⚠️ Écart`;
             const remindBtn=!m.cerfaSaisi
                 ?`<button class="btn-remind" id="remind-${bi}-${mi}" onclick="event.stopPropagation();sendReminder(${bi},${mi})">📧 Relancer</button>`:'';
 
@@ -305,9 +306,9 @@ function waitControl(b, bi) {
 function bottleIssues(b) {
     const issues = [];
     const sans = b.movements.filter(m => !m.cerfaSaisi).length;
-    if (sans > 0) issues.push(`${sans} mouvement(s) sans Cerfa`);
+    if (sans > 0) issues.push(`${sans} mouvement(s) avec Cerfa à saisir ou à compléter`);
     const ecart = b.movements.filter(m => {
-        if (!m.cerfas || !m.cerfas.length) return false;
+        if (!m.cerfaSaisi || !m.cerfas || !m.cerfas.length) return false;
         const sum = m.cerfas.reduce((t,c) => t + cerfaConsoValue(b,c), 0);
         return Math.abs(sum - m.conso) > 0.1;
     }).length;
@@ -388,11 +389,12 @@ function buildCerfaSection(b,m,bi,mi) {
     // Indicateur de somme
     let sumHtml='';
     if(cerfas.length>0){
-        const sumCls=absDelta<=0.1?'ok':'warn';
+        const partiel=!m.cerfaSaisi;
+        const sumCls=(!partiel && absDelta<=0.1)?'ok':'warn';
         sumHtml=`<div class="cerfa-sum ${sumCls}">
             Σ Cerfa : <strong>${sumCerfa.toFixed(3)} kg</strong> &nbsp;/&nbsp;
             Théorique mouvement : <strong>${m.conso.toFixed(3)} kg</strong>
-            ${absDelta>0.1?` &nbsp;⚠️ Écart : ${delta>=0?'+':''}${delta.toFixed(3)} kg`:' &nbsp;✓ Conforme'}
+            ${partiel?` &nbsp;⏳ <strong>Il reste ${m.reste.toFixed(3)} kg à déclarer</strong> : ajoutez un Cerfa`:(absDelta>0.1?` &nbsp;⚠️ Écart : ${delta>=0?'+':''}${delta.toFixed(3)} kg`:' &nbsp;✓ Conforme')}
         </div>`;
     } else {
         sumHtml=`<div class="cerfa-sum empty">Aucun Cerfa saisi pour ce mouvement — théorique : ${m.conso.toFixed(3)} kg</div>`;
@@ -418,7 +420,7 @@ function buildCerfaSection(b,m,bi,mi) {
             ${buildForm(b,m,bi,mi,-1,null)}
         </div>
         <button class="btn-save" style="margin-top:10px;background:var(--navy)"
-            onclick="toggleNewCerfaForm(${bi},${mi})">➕ Ajouter un Cerfa</button>
+            onclick="toggleNewCerfaForm(${bi},${mi})">➕ Ajouter un Cerfa${!m.cerfaSaisi&&cerfas.length?` (reste ${m.reste.toFixed(3)} kg)`:''}</button>
     </div>`;
 }
 
