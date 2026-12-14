@@ -197,8 +197,8 @@ function cardHtml(b, i) {
             : `Fournisseur d'arrivée « ${b.fournisseurArrivee} » absent de la liste`;
     const cerfaBlock = miss.length
         ? `<div class="cerfa-block">
-            ⚠️ <strong>${miss.length} Cerfa à saisir</strong> : la bouteille ne peut pas quitter le parc tant qu'ils ne sont pas enregistrés.
-            <div class="cerfa-block-list">${miss.map(m => `${m.date} · Affaire ${m.affaire}`).join('<br>')}</div>
+            ⚠️ <strong>${miss.length} Cerfa à saisir ou à compléter</strong> : la bouteille ne peut pas quitter le parc tant que les quantités ne sont pas entièrement déclarées.
+            <div class="cerfa-block-list">${miss.map(m => `${m.date} · Affaire ${m.affaire}${m.reste ? ' · reste ' + Number(m.reste).toFixed(3) + ' kg à déclarer' : ''}`).join('<br>')}</div>
             <a href="cerfa.html" class="cerfa-block-link">📑 Ouvrir la page Cerfa</a>
         </div>`
         : '';
