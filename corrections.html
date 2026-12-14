@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrections — Parc Fluides PAGANETTI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --navy:#0D2137;--green:#1A6E38;--green-bg:#E8F5EE;
+            --red:#C0392B;--red-bg:#FDEDEC;
+            --grey:#4B5563;--grey-bg:#F3F4F6;
+            --orange:#E05F00;--orange-bg:#FFF0E6;
+            --bg:#EDF0F3;--card:#fff;--border:#D2D8DF;--text:#0D2137;--muted:#6B7A8A;
+        }
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+        .header{background:var(--grey);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;}
+        .header h1{font-size:16px;font-weight:800;}
+        .header p{font-size:11px;opacity:.55;margin-top:2px;}
+        .btn-back{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:6px;font-size:12px;font-family:inherit;text-decoration:none;}
+        .content{max-width:900px;margin:0 auto;padding:24px 20px 60px;}
+
+        .card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:18px;overflow:hidden;}
+        .card-hdr{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;}
+        .card-hdr small{font-weight:500;color:var(--muted);font-size:12px;}
+        .card-body{padding:16px 18px;}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+        @media(max-width:640px){.grid{grid-template-columns:1fr;}}
+        .fld label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;}
+        .fld input,.fld select{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--text);}
+        .fld input:focus,.fld select:focus{outline:none;border-color:var(--grey);}
+        .fld input[readonly]{background:var(--grey-bg);color:var(--muted);}
+        .fld.changed input,.fld.changed select{border-color:var(--orange);background:var(--orange-bg);}
+        .fld .hint{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+        .row-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+        .btn{padding:10px 18px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;}
+        .btn:disabled{opacity:.5;cursor:not-allowed;}
+        .btn-save{background:var(--green);color:#fff;}
+        .btn-del{background:#fff;color:var(--red);border:1.5px solid var(--red);}
+        .btn-nav{background:var(--navy);color:#fff;}
+
+        .search{display:flex;gap:10px;}
+        .search input{flex:1;padding:11px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:15px;font-family:inherit;}
+        .motif{background:var(--orange-bg);border:1.5px solid var(--orange);border-radius:12px;padding:14px 18px;margin-bottom:18px;}
+        .motif label{display:block;font-size:12px;font-weight:700;color:var(--orange);margin-bottom:6px;}
+        .motif input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;}
+        .motif p{font-size:11px;color:var(--muted);margin-top:6px;}
+
+        .banner{padding:11px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:14px;line-height:1.5;}
+        .banner.ok{background:var(--green-bg);color:var(--green);}
+        .banner.err{background:var(--red-bg);color:var(--red);}
+        .banner.warn{background:var(--orange-bg);color:var(--orange);}
+        .sub{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;background:#FAFBFC;}
+        .sub-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+        .empty{font-size:13px;color:var(--muted);font-style:italic;}
+        .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;background:var(--grey-bg);color:var(--grey);}
+        table.j{width:100%;border-collapse:collapse;font-size:12px;}
+        table.j th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1.5px solid var(--border);}
+        table.j td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;word-break:break-word;}
+        .toggle{background:none;border:none;color:var(--navy);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;}
+    </style>
+</head>
+<body>
+<div class="header">
+    <div>
+        <p>PAGANETTI THERMIQUE</p>
+        <h1>🛠️ Corrections</h1>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <span id="pf-chip"></span>
+        <a href="dashboard.html" class="btn-back">← Tableau de bord</a>
+    </div>
+</div>
+
+<div class="content" id="phase" style="display:none">
+
+    <div class="card">
+        <div class="card-hdr">🔎 Choisir la bouteille</div>
+        <div class="card-body">
+            <div class="search">
+                <input id="bottle-input" list="bottle-list" placeholder="N° de bouteille (ex. 1234-56)" autocomplete="off" autocapitalize="characters"/>
+                <button class="btn btn-nav" onclick="loadBottle()">Charger</button>
+            </div>
+            <datalist id="bottle-list"></datalist>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
+                Vous pouvez corriger la fiche, le <strong>dernier mouvement</strong> de la bouteille, ses Cerfa et ses réservations.
+                Les mouvements plus anciens ne se corrigent pas : supprimez d'abord les plus récents.
+                Chaque correction est enregistrée dans l'onglet « Journal corrections » du Sheet.
+            </p>
+        </div>
+    </div>
+
+    <div id="msg"></div>
+    <div id="detail" style="display:none">
+
+        <div class="motif">
+            <label for="motif">✍️ Motif de la correction (obligatoire)</label>
+            <input id="motif" placeholder="Ex. erreur de pesée au retour, mauvais n° d'affaire…" autocomplete="off"/>
+            <p>Ce motif est inscrit dans le journal pour chaque correction ou suppression effectuée ci-dessous.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-hdr">📦 Fiche bouteille <small id="stock-sub"></small></div>
+            <div class="card-body">
+                <div class="grid" id="stock-form"></div>
+                <div class="row-actions"><button class="btn btn-save" onclick="saveStock()">Enregistrer la fiche</button></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-hdr">🔄 Dernier mouvement <small id="mov-sub"></small></div>
+            <div class="card-body" id="mov-body"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-hdr">📑 Cerfa <small id="cerfa-sub"></small></div>
+            <div class="card-body" id="cerfa-body"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-hdr">📌 Réservations <small id="res-sub"></small></div>
+            <div class="card-body" id="res-body"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-hdr">🗒️ Journal des corrections
+            <button class="toggle" style="margin-left:auto" onclick="toggleJournal()" id="j-btn">Afficher</button>
+        </div>
+        <div class="card-body" id="journal" style="display:none"></div>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYoKD0FWNrQ87sbAMn3yLcE-Qej37VYDVwECZFAg65rtA5UdiWzjJMpYn1p-AccUYVnQ/exec';
+const STATUTS = ['Neuve','Stock','Sortie','Réservée','En attente fournisseur','Retourné fournisseur'];
+const TYPES   = ['Neuf','Récupération','Transfert'];
+const ACTIONS = { 'réception':'Réception','sortie':'Sortie','retour':'Retour','retour_fournisseur':'Départ fournisseur' };
+
+let D = null;          // données chargées { stock, movement, cerfas, reservations, options }
+let busy = false;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+async function api(action, data) {
+    const u = new URL(SCRIPT_URL);
+    u.searchParams.set('action', action);
+    u.searchParams.set('data', JSON.stringify(Object.assign({ session: PFAuth.getSession() }, data)));
+    const r = await fetch(u.toString());
+    return r.json();
+}
+function banner(kind, html) { $('msg').innerHTML = html ? `<div class="banner ${kind}">${html}</div>` : ''; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ── Champs ──
+function selectOpts(list, val, blank) {
+    const arr = list.slice();
+    if (val && arr.indexOf(val) === -1) arr.unshift(val);
+    return (blank ? '<option value=""></option>' : '') + arr.map(v => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('');
+}
+function field(id, label, kind, val, opts) {
+    opts = opts || {};
+    let inp;
+    if (kind === 'select')   inp = `<select id="${id}" data-orig="${esc(val)}" onchange="mark(this)">${selectOpts(opts.list || [], val, opts.blank)}</select>`;
+    else inp = `<input id="${id}" type="${kind}" ${kind === 'number' ? 'step="0.001"' : ''} value="${esc(val)}" data-orig="${esc(val)}" ${opts.readonly ? 'readonly' : ''} oninput="mark(this)" autocomplete="off"/>`;
+    return `<div class="fld"><label for="${id}">${esc(label)}</label>${inp}${opts.hint ? `<div class="hint">${opts.hint}</div>` : ''}</div>`;
+}
+function mark(el) { el.parentElement.classList.toggle('changed', el.value !== el.dataset.orig); }
+// Valeurs modifiées d'un ensemble de champs { cle: idHtml }
+function changed(map) {
+    const out = {};
+    Object.keys(map).forEach(k => { const el = $(map[k]); if (el && !el.readOnly && el.value !== el.dataset.orig) out[k] = el.value; });
+    return out;
+}
+function motif() {
+    const m = $('motif').value.trim();
+    if (m.length < 3) { banner('err', '⚠️ Indiquez le motif de la correction avant d\'enregistrer.'); $('motif').focus(); return null; }
+    return m;
+}
+
+// ── Chargement ──
+async function loadBottle(keepMsg) {
+    const id = $('bottle-input').value.trim();
+    if (!id) return;
+    if (!keepMsg) banner('', '');
+    $('detail').style.display = 'none';
+    try {
+        const r = await api('getCorrectionData', { id });
+        if (r.error) { banner('err', '❌ ' + esc(r.error)); return; }
+        D = r; render(); $('detail').style.display = 'block';
+    } catch (e) { banner('err', '❌ Connexion impossible : ' + esc(e.message)); }
+}
+
+function render() {
+    const s = D.stock, o = D.options || {};
+    $('stock-sub').textContent = s.id + ' · ' + D.nbMouvements + ' mouvement(s)';
+    $('stock-form').innerHTML = [
+        field('s-fluide', 'Fluide', 'select', s.fluide, { list: o.fluides || [], blank: true }),
+        field('s-type', 'Type', 'select', s.type, { list: TYPES }),
+        field('s-tare', 'Tare (kg)', 'number', s.tare),
+        field('s-statut', 'Statut', 'select', s.statut, { list: STATUTS }),
+        field('s-poids', 'Dernier poids (kg)', 'number', s.poids),
+        field('s-technicien', 'Dernier technicien', 'select', s.technicien, { list: o.techniciens || [], blank: true }),
+        field('s-date', 'Date', 'date', s.date),
+        field('s-affaire', 'N° Affaire', 'text', s.affaire),
+        field('s-capaciteMax', 'Capacité max (kg)', 'number', s.capaciteMax),
+        field('s-fournisseur', 'Fournisseur', 'select', s.fournisseur, { list: o.fournisseurs || [], blank: true }),
+        field('s-qteDispo', 'Quantité disponible (kg)', 'number', s.qteDispo),
+        field('s-typeQte', 'Type de quantité', 'text', s.typeQte),
+    ].join('');
+    renderMovement(); renderCerfas(); renderReservations();
+}
+
+const STOCK_MAP = { fluide:'s-fluide', type:'s-type', tare:'s-tare', statut:'s-statut', poids:'s-poids', technicien:'s-technicien',
+    date:'s-date', affaire:'s-affaire', capaciteMax:'s-capaciteMax', fournisseur:'s-fournisseur', qteDispo:'s-qteDispo', typeQte:'s-typeQte' };
+
+async function run(label, fn) {
+    if (busy) return; busy = true;
+    document.querySelectorAll('.btn').forEach(b => b.disabled = true);
+    try {
+        const r = await fn();
+        if (r.error) { banner('err', '❌ ' + esc(r.error)); }
+        else if (r.message) { banner('warn', 'ℹ️ ' + esc(r.message)); }
+        else {
+            const w = (r.warnings || []).map(x => '<br>⚠️ ' + esc(x)).join('');
+            await loadBottle(true);
+            banner(w ? 'warn' : 'ok', '✅ ' + esc(label) + w);
+        }
+    } catch (e) { banner('err', '❌ Erreur réseau : ' + esc(e.message)); }
+    busy = false;
+    document.querySelectorAll('.btn').forEach(b => b.disabled = false);
+}
+
+function saveStock() {
+    const f = changed(STOCK_MAP);
+    if (!Object.keys(f).length) { banner('warn', 'ℹ️ Aucun changement à enregistrer.'); return; }
+    const m = motif(); if (!m) return;
+    run('Fiche bouteille corrigée.', () => api('correctStock', { bottleId: D.stock.id, fields: f, motif: m }));
+}
+
+// ── Dernier mouvement ──
+const MOV_MAP = { date:'m-date', fluide:'m-fluide', venant:'m-venant', vers:'m-vers', gestionnaire:'m-gestionnaire',
+    poids:'m-poids', conso:'m-conso', affaire:'m-affaire', fournisseur:'m-fournisseur', bsd:'m-bsd' };
+
+function renderMovement() {
+    const m = D.movement, o = D.options || {};
+    if (!m) { $('mov-sub').textContent = ''; $('mov-body').innerHTML = '<div class="empty">Aucun mouvement enregistré pour cette bouteille.</div>'; return; }
+    $('mov-sub').innerHTML = `<span class="badge">${esc(ACTIONS[m.action] || m.action)}</span> · ${esc(m.type)}`;
+    const people = (o.techniciens || []).concat(o.gestionnaires || []).filter((v, i, a) => a.indexOf(v) === i);
+    $('mov-body').innerHTML = `
+        <div class="grid">
+            ${field('m-date', 'Date et heure', 'datetime-local', m.date)}
+            ${field('m-fluide', 'Fluide', 'select', m.fluide, { list: o.fluides || [], blank: true })}
+            ${field('m-venant', 'Venant de', 'text', m.venant)}
+            ${field('m-vers', 'Vers', 'text', m.vers)}
+            ${field('m-gestionnaire', 'Gestionnaire', 'select', m.gestionnaire, { list: o.gestionnaires || [], blank: true })}
+            ${field('m-poids', 'Poids (kg)', 'number', m.poids, { hint: m.precedentPoids !== '' ? 'Poids du mouvement précédent : ' + esc(m.precedentPoids) + ' kg' : '' })}
+            ${field('m-conso', 'Consommation (kg)', 'number', m.conso, { hint: 'Recalculée automatiquement si vous changez le poids (sauf si vous la saisissez vous-même).' })}
+            ${field('m-affaire', 'N° Affaire', 'text', m.affaire)}
+            ${field('m-fournisseur', 'Fournisseur', 'select', m.fournisseur, { list: o.fournisseurs || [], blank: true })}
+            ${field('m-bsd', 'N° BSD Trackdéchets', 'text', m.bsd)}
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
+            Le type d'action (${esc(ACTIONS[m.action] || m.action)}) ne se modifie pas : pour le changer, supprimez ce mouvement puis ressaisissez-le dans l'application.
+        </div>
+        <div class="row-actions">
+            <button class="btn btn-save" onclick="saveMovement()">Enregistrer le mouvement</button>
+            ${m.action === 'retour_fournisseur' ? '' : '<button class="btn btn-del" onclick="removeMovement()">🗑️ Supprimer ce mouvement</button>'}
+        </div>`;
+}
+function saveMovement() {
+    const f = changed(MOV_MAP);
+    if (!Object.keys(f).length) { banner('warn', 'ℹ️ Aucun changement à enregistrer.'); return; }
+    const m = motif(); if (!m) return;
+    run('Dernier mouvement corrigé.', () => api('correctLastMovement', { bottleId: D.stock.id, movement: f, motif: m }));
+}
+function removeMovement() {
+    const m = motif(); if (!m) return;
+    const mv = D.movement;
+    const txt = `Supprimer le dernier mouvement de ${D.stock.id} ?\n\n${ACTIONS[mv.action] || mv.action} du ${mv.date.replace('T', ' ')} (${mv.poids} kg)\n\n` +
+        'Les Cerfa rattachés à ce mouvement seront supprimés et la fiche bouteille reviendra à l\'état du mouvement précédent.';
+    if (!confirm(txt)) return;
+    run('Mouvement supprimé.', () => api('deleteLastMovement', { bottleId: D.stock.id, motif: m }));
+}
+
+// ── Cerfa ──
+function renderCerfas() {
+    const c = D.cerfas;
+    $('cerfa-sub').textContent = c.length ? c.length + ' fiche(s)' : '';
+    if (!c.length) { $('cerfa-body').innerHTML = '<div class="empty">Aucun Cerfa saisi pour cette bouteille.</div>'; return; }
+    $('cerfa-body').innerHTML = c.map((x, i) => `
+        <div class="sub">
+            <div class="sub-title">Fiche ${esc(x.noCerfa || '(sans n°)')} <span class="badge">mouvement du ${esc(x.dateMouvement)}</span></div>
+            <div class="grid">
+                ${field('c' + i + '-noCerfa', 'N° de fiche', 'text', x.noCerfa)}
+                ${field('c' + i + '-dateCerfa', 'Date du Cerfa', 'date', x.dateCerfa)}
+                ${field('c' + i + '-operateur', 'Technicien manipulant', 'select', x.operateur, { list: (D.options || {}).techniciens || [], blank: true })}
+                ${field('c' + i + '-detenteur', 'Détenteur de l\'installation', 'text', x.detenteur)}
+                ${field('c' + i + '-motif', 'Nature de l\'intervention', 'text', x.motif)}
+                ${field('c' + i + '-qtRecup', 'Quantité récupérée (kg)', 'number', x.qtRecup)}
+                ${field('c' + i + '-qtRecharge', 'Quantité chargée (kg)', 'number', x.qtRecharge)}
+            </div>
+            <div class="row-actions">
+                <button class="btn btn-save" onclick="saveCerfa(${i})">Enregistrer</button>
+                <button class="btn btn-del" onclick="removeCerfa(${i})">🗑️ Supprimer</button>
+            </div>
+        </div>`).join('');
+}
+function saveCerfa(i) {
+    const p = 'c' + i + '-', map = {};
+    ['noCerfa','dateCerfa','operateur','detenteur','motif','qtRecup','qtRecharge'].forEach(k => map[k] = p + k);
+    const f = changed(map);
+    if (!Object.keys(f).length) { banner('warn', 'ℹ️ Aucun changement à enregistrer.'); return; }
+    const m = motif(); if (!m) return;
+    run('Cerfa corrigé.', () => api('correctCerfa', { fullRef: D.cerfas[i].fullRef, fields: f, motif: m }));
+}
+function removeCerfa(i) {
+    const m = motif(); if (!m) return;
+    if (!confirm('Supprimer le Cerfa « ' + (D.cerfas[i].noCerfa || D.cerfas[i].fullRef) + ' » ?\n\nLe mouvement correspondant redeviendra « Cerfa à saisir » s\'il n\'a plus aucune fiche.')) return;
+    run('Cerfa supprimé.', () => api('deleteCerfa', { fullRef: D.cerfas[i].fullRef, motif: m }));
+}
+
+// ── Réservations ──
+function renderReservations() {
+    const r = D.reservations;
+    $('res-sub').textContent = r.length ? r.length + ' réservation(s)' : '';
+    if (!r.length) { $('res-body').innerHTML = '<div class="empty">Aucune réservation pour cette bouteille.</div>'; return; }
+    $('res-body').innerHTML = r.map((x, i) => `
+        <div class="sub">
+            <div class="sub-title">${esc(x.id)} <span class="badge">${esc(x.statut)}</span></div>
+            <div class="grid">
+                ${field('r' + i + '-datePrevu', 'Date de sortie prévue', 'date', x.datePrevu)}
+                ${field('r' + i + '-affaire', 'N° Affaire', 'text', x.affaire)}
+                ${field('r' + i + '-gestionnaire', 'Gestionnaire', 'select', x.gestionnaire, { list: (D.options || {}).gestionnaires || [], blank: true })}
+            </div>
+            <div class="row-actions">
+                <button class="btn btn-save" onclick="saveRes(${i})">Enregistrer</button>
+                <button class="btn btn-del" onclick="removeRes(${i})">🗑️ Supprimer</button>
+            </div>
+        </div>`).join('');
+}
+function saveRes(i) {
+    const p = 'r' + i + '-', map = {};
+    ['datePrevu','affaire','gestionnaire'].forEach(k => map[k] = p + k);
+    const f = changed(map);
+    if (!Object.keys(f).length) { banner('warn', 'ℹ️ Aucun changement à enregistrer.'); return; }
+    const m = motif(); if (!m) return;
+    run('Réservation corrigée.', () => api('correctReservation', { id: D.reservations[i].id, fields: f, motif: m }));
+}
+function removeRes(i) {
+    const m = motif(); if (!m) return;
+    const x = D.reservations[i];
+    if (!confirm('Supprimer la réservation ' + x.id + ' ?' + (x.statut === 'Active' ? '\n\nLa bouteille reviendra à son statut d\'origine.' : ''))) return;
+    run('Réservation supprimée.', () => api('deleteReservation', { id: x.id, motif: m }));
+}
+
+// ── Journal ──
+async function toggleJournal() {
+    const box = $('journal'), btn = $('j-btn');
+    if (box.style.display === 'block') { box.style.display = 'none'; btn.textContent = 'Afficher'; return; }
+    box.style.display = 'block'; btn.textContent = 'Masquer'; box.innerHTML = '<div class="empty">Chargement…</div>';
+    try {
+        const r = await api('getCorrectionJournal', {});
+        if (r.error) { box.innerHTML = `<div class="banner err">${esc(r.error)}</div>`; return; }
+        if (!r.rows.length) { box.innerHTML = '<div class="empty">Aucune correction enregistrée.</div>'; return; }
+        box.innerHTML = '<div style="overflow-x:auto"><table class="j"><tr><th>Date</th><th>Auteur</th><th>Bouteille</th><th>Donnée</th><th>Avant → Après</th><th>Motif</th></tr>' +
+            r.rows.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.auteur)}</td><td>${esc(x.bottleId)}</td><td>${esc(x.objet)}<br><span style="color:var(--muted)">${esc(x.champ)}</span></td><td>${esc(x.avant)} → ${esc(x.apres)}</td><td>${esc(x.motif)}</td></tr>`).join('') +
+            '</table></div>';
+    } catch (e) { box.innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+}
+
+// ── Démarrage ──
+PFAuth.gate(SCRIPT_URL, { backHref: 'dashboard.html' }).then(async () => {
+    $('phase').style.display = 'block';
+    PFAuth.renderChip($('pf-chip'), SCRIPT_URL, { reloadOnLogout: true });
+    $('bottle-input').addEventListener('keydown', e => { if (e.key === 'Enter') loadBottle(); });
+    const qid = new URLSearchParams(location.search).get('id');
+    try {
+        const r = await (await fetch(SCRIPT_URL + '?action=getConfig')).json();
+        $('bottle-list').innerHTML = (r.bottleIds || []).map(id => `<option value="${esc(id)}">`).join('');
+    } catch (e) {}
+    if (qid) { $('bottle-input').value = qid; loadBottle(); }
+});
+</script>
+</body>
+</html>
